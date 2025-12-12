@@ -39,14 +39,16 @@ static void glfw_error_callback(int error, const char* description)
 bool init = true;
 bool freeCamera = true;
 
-const float mouseSensitivity = 0.1f;
+const float mouseSensitivity = 0.6f;
 const float scrollSensitivity = 6.0f;
 float cursorLastX = 0;
 float cursorLastY = 0;
 float cursorDeltaX = 0;
 float cursorDeltaY = 0;
 float cameraSpeedMult = 1.0f;
-float followCameraRotationDeg = 0.0f;
+float followCameraRotationXDeg = 0.0f;
+float followCameraRotationYDeg = 0.0f;
+float followCameraZoom = 4.0f;
 
 float timeDelta = 0.0;
 double timeLastFrame = 0.0;
@@ -65,6 +67,8 @@ struct SceneData
 	SceneGraphNode* dirLightNode;
 	MotorbikeNode* motorbikeNode;
 };
+
+SceneData sceneData;
 
 void mouseCallback(GLFWwindow* window, double xPos, double yPos)
 {
@@ -95,9 +99,16 @@ void mouseCallback(GLFWwindow* window, double xPos, double yPos)
 
 void mouseScrollCallback(GLFWwindow* window, double xoffset, double yoffset)
 {
-	cameraSpeedMult += static_cast<float>(yoffset);
-	if (cameraSpeedMult <= 0.1f)
-        cameraSpeedMult = 0.1f;
+	if (freeCamera)
+	{
+		cameraSpeedMult += static_cast<float>(yoffset);
+		if (cameraSpeedMult <= 0.1f)
+			cameraSpeedMult = 0.1f;
+	}
+	else
+	{
+		followCameraZoom += yoffset;
+	}
 }
 
 void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
@@ -151,17 +162,20 @@ void setupCamera(OpenGLCtx& openGlCtx, SceneData& sceneData)
 	}
 	else
 	{
-		followCameraRotationDeg += cursorDeltaX * mouseSensitivity;
-		
+		followCameraRotationXDeg += cursorDeltaX * mouseSensitivity;
+		followCameraRotationYDeg += cursorDeltaY * mouseSensitivity;
+
 		openGlCtx.setCamera(&sceneData.followCamera);
 		glm::vec3 motorbikePos = sceneData.motorbikeNode->getObject()->modelMat.getTMat()[3];
 		sceneData.followCamera.setCenter(motorbikePos + glm::vec3(0.0f, 3.0f, 0.0f));
+
+		auto rotMat = glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationXDeg), glm::vec3(0.0f, 1.0f, 0.0f));
+		rotMat *= glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationYDeg), glm::vec3(0.0f, 0.0f, 1.0f));
 		
-		auto rotMat = glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationDeg), glm::vec3(0.0f, 1.0f, 0.0f));
 		auto motorbikeDir = sceneData.motorbikeNode->getDirection();
 		glm::vec4 directionVec4(motorbikeDir.x, motorbikeDir.y, motorbikeDir.z, 0.0f);
 		glm::vec3 cameraDir = rotMat * directionVec4;
-    	sceneData.followCamera.setPosition(motorbikePos + (cameraDir * -15.0f + glm::vec3(0.0f, 4.0f, 0.0f)));
+		sceneData.followCamera.setPosition(motorbikePos + (cameraDir * followCameraZoom + glm::vec3(0.0f, 4.0f, 0.0f)));
 	}
 }
 
@@ -201,21 +215,21 @@ void updateInstancedNodes(std::vector<InstancedSceneGraphNodes>& instancedSceneG
 
 SceneData prepareScene(OpenGLCtx& openGlCtx, SceneGraphNode* rootNode)
 {
-	const std::string skyboxTexturesDir = ".\\res\\textures\\skybox";
+	const std::string skyboxTexturesDir = "./res/textures/skybox";
 	
 	SceneData sceneData;
 	
 	// Prepare shaders
 	
-	Shader basicVert(".\\res\\shaders\\basic.vert", GL_VERTEX_SHADER);
-	Shader basicInstVert(".\\res\\shaders\\basic_instanced.vert", GL_VERTEX_SHADER);
-	Shader skyboxVert(".\\res\\shaders\\skybox.vert", GL_VERTEX_SHADER);
-	Shader reflectiveVert(".\\res\\shaders\\reflective.vert", GL_VERTEX_SHADER);	
-	Shader basicFrag(".\\res\\shaders\\basic.frag", GL_FRAGMENT_SHADER);
-	Shader lightFrag(".\\res\\shaders\\light.frag", GL_FRAGMENT_SHADER);
-	Shader skyboxFrag(".\\res\\shaders\\skybox.frag", GL_FRAGMENT_SHADER);
-	Shader reflectiveFrag(".\\res\\shaders\\reflective.frag", GL_FRAGMENT_SHADER);
-	Shader refractiveFrag(".\\res\\shaders\\refractive.frag", GL_FRAGMENT_SHADER);
+	Shader basicVert("./res/shaders/basic.vert", GL_VERTEX_SHADER);
+	Shader basicInstVert("./res/shaders/basic_instanced.vert", GL_VERTEX_SHADER);
+	Shader skyboxVert("./res/shaders/skybox.vert", GL_VERTEX_SHADER);
+	Shader reflectiveVert("./res/shaders/reflective.vert", GL_VERTEX_SHADER);	
+	Shader basicFrag("./res/shaders/basic.frag", GL_FRAGMENT_SHADER);
+	Shader lightFrag("./res/shaders/light.frag", GL_FRAGMENT_SHADER);
+	Shader skyboxFrag("./res/shaders/skybox.frag", GL_FRAGMENT_SHADER);
+	Shader reflectiveFrag("./res/shaders/reflective.frag", GL_FRAGMENT_SHADER);
+	Shader refractiveFrag("./res/shaders/refractive.frag", GL_FRAGMENT_SHADER);
 	
 	
 	basicVert.compileShader();
@@ -267,7 +281,7 @@ SceneData prepareScene(OpenGLCtx& openGlCtx, SceneGraphNode* rootNode)
 	
 	// Load and setup models
 
-	AssimpModelLoader<TexMesh> modelLoader(".\\res\\models", ".\\res\\textures");
+	AssimpModelLoader<TexMesh> modelLoader("./res/models", "./res/textures");
 	auto groundObj = modelLoader.loadModel("ground.obj", *spPtr, aiColor4D{0.1f, 0.1f, 0.1f, 1.0f});
 	auto houseObj = modelLoader.loadModel("domek.obj", *sp3Ptr);
 	auto roofObj = modelLoader.loadModel("dach.obj", *sp3Ptr);
@@ -445,7 +459,7 @@ int main(int, char**)
 	
     OpenGLCtx openGlCtx;
 	std::unique_ptr<SceneGraphNode> rootNode = std::make_unique<SceneGraphNode>();
-	SceneData sceneData;
+	
 	bool sceneGraphWasDirty = true;
 	
 	try

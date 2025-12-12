@@ -10,7 +10,7 @@ file(GLOB_RECURSE HEADER_FILES
 
 # Define the executable
 add_executable(${PROJECT_NAME} ${HEADER_FILES} ${SOURCE_FILES})
-set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 11)
+set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 17)
 
 # Define the include DIRs
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -32,14 +32,10 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE GLFW_INCLUDE_NONE)
 target_compile_definitions(${PROJECT_NAME} PRIVATE LIBRARY_SUFFIX="")
 
 # Copy the resource folder
-#add_custom_command(TARGET  ${PROJECT_NAME} POST_BUILD
-#				   COMMAND ${CMAKE_COMMAND} -E copy_directory
-#						   ${CMAKE_SOURCE_DIR}/res
-#						   ${CMAKE_CURRENT_BINARY_DIR}/res)
-
-# Make symlink to the resource folder
-add_custom_target(resource_link ALL
-				  COMMAND ${CMAKE_COMMAND} -E create_symlink ${CMAKE_SOURCE_DIR}/res ${CMAKE_CURRENT_BINARY_DIR}/res)
+add_custom_command(TARGET  ${PROJECT_NAME} POST_BUILD
+				   COMMAND ${CMAKE_COMMAND} -E copy_directory
+						   ${CMAKE_SOURCE_DIR}/res
+						   ${CMAKE_CURRENT_BINARY_DIR}/res)
 
 # Create virtual folders to make it look nicer in VS
 if(MSVC_IDE)

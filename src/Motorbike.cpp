@@ -3,8 +3,8 @@
 
 MotorbikeNode::MotorbikeNode(const ShaderProgram* mainShader, const ShaderProgram* reflectiveShader, const ShaderProgram* refractiveShader, const std::string& skyboxTexturesDir)
 {
-	AssimpModelLoader<TexMesh> modelLoader(".\\res\\models", "");
-	AssimpModelLoader<Mesh<PosVert>> modelLoader2(".\\res\\models", "");
+	AssimpModelLoader<TexMesh> modelLoader("./res/models", "");
+	AssimpModelLoader<Mesh<PosVert>> modelLoader2("./res/models", "");
 	auto motorBody = modelLoader.loadModel("motor_body.obj", *mainShader);
 	auto motorHandleBar = modelLoader.loadModel("motor_handle_bar.obj", *mainShader);
 	auto motorWindshield= modelLoader2.loadModel("motor_windshield.obj", *refractiveShader);

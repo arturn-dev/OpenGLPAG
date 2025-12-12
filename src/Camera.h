@@ -19,6 +19,7 @@ public:
 	void setPosition(const glm::vec3& position);
 	void setCenter(const glm::vec3& center);
 	glm::vec3 getPosition() const;
+	glm::vec3 getCenter() const;
 	virtual glm::mat4 getViewMat() const;
 };
 

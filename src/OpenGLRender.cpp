@@ -250,12 +250,12 @@ void OpenGLRender::addTexture(Texture texture)
 		case Texture::TexCubemap:
 		{
 			std::list<std::string> texturePaths;
-			texturePaths.push_back(texture.path + "\\right.jpg");
-			texturePaths.push_back(texture.path + "\\left.jpg");
-			texturePaths.push_back(texture.path + "\\top.jpg");
-			texturePaths.push_back(texture.path + "\\bottom.jpg");
-			texturePaths.push_back(texture.path + "\\front.jpg");
-			texturePaths.push_back(texture.path + "\\back.jpg");
+			texturePaths.push_back(texture.path + "/right.jpg");
+			texturePaths.push_back(texture.path + "/left.jpg");
+			texturePaths.push_back(texture.path + "/top.jpg");
+			texturePaths.push_back(texture.path + "/bottom.jpg");
+			texturePaths.push_back(texture.path + "/front.jpg");
+			texturePaths.push_back(texture.path + "/back.jpg");
 			
 			tex = texLoader.generateCubemap(texturePaths);
 		}
@@ -267,7 +267,7 @@ void OpenGLRender::addTexture(Texture texture)
 	textureInfos.push_back(
 		std::shared_ptr<TextureInfo>(
 			new TextureInfo{tex, texture},
-			[](auto p){ glDeleteTextures(1, &p->id); }));
+			[](auto* p){ glDeleteTextures(1, &p->id); }));
 }
 
 void OpenGLRender::draw()

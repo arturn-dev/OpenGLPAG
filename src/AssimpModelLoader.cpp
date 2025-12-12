@@ -24,13 +24,13 @@ void AssimpModelLoader<T>::setShaderProgram(ShaderProgram shaderProgram)
 template <typename T>
 std::string AssimpModelLoader<T>::getModelPath(const std::string& filename)
 {
-	return modelDirPath + "\\" + filename;
+	return modelDirPath + "/" + filename;
 }
 
 template <typename T>
 std::string AssimpModelLoader<T>::getTexturePath(const std::string& filename)
 {
-	return textureDirPath + "\\" + filename;
+	return textureDirPath + "/" + filename;
 }
 
 template <typename T>
@@ -191,6 +191,6 @@ Model<T> AssimpModelLoader<T>::loadModel(const std::string& modelFilename, const
 	return Model<T>(processNode(scene->mRootNode, scene));
 }
 
-template AssimpModelLoader<TexMesh>;
-template AssimpModelLoader<Mesh<ColVert>>;
-template AssimpModelLoader<Mesh<PosVert>>;
+template class AssimpModelLoader<TexMesh>;
+template class AssimpModelLoader<Mesh<ColVert>>;
+template class AssimpModelLoader<Mesh<PosVert>>;

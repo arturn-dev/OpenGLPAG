@@ -1,4 +1,5 @@
 #include <stdexcept>
+#include <iostream>
 
 #include <glm/gtc/type_ptr.hpp>
 
@@ -7,7 +8,7 @@
 std::string ShaderProgram::getInfoLog()
 {
 	const int maxInfoLogSize = 10000;
-	GLchar infoLog[maxInfoLogSize];	
+	GLchar infoLog[maxInfoLogSize];
 	glGetProgramInfoLog(programID, maxInfoLogSize, nullptr, infoLog);
 	return std::string(infoLog);
 }
@@ -45,6 +46,7 @@ void ShaderProgram::setAttribNormByName(const std::string& attribNormName)
 
 void ShaderProgram::attachShader(const Shader& shader)
 {
+	std::cout << "Attaching shader: " << shader.getFileName() << '\n';
 	glAttachShader(programID, shader.getShaderId());
 }
 
@@ -59,6 +61,8 @@ void ShaderProgram::makeProgram()
 	{
 		throw std::logic_error(getInfoLog().insert(0, "[ShaderProgram] Error! Unsuccessful linking of shader program:\n"));
 	}
+
+	glValidateProgram(programID);
 
 	// Validaton of program
 	glGetProgramiv(programID, GL_VALIDATE_STATUS, &success);

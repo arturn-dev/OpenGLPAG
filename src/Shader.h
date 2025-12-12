@@ -18,5 +18,9 @@ public:
 	void deleteShader();
 
 	GLuint getShaderId() const;
+	const std::string& getFileName() const
+	{
+		return fileName;
+	}
 };
 

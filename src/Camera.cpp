@@ -28,6 +28,11 @@ glm::vec3 Camera::getPosition() const
 	return position;
 }
 
+glm::vec3 Camera::getCenter() const
+{
+	return center;
+}
+
 glm::mat4 Camera::getViewMat() const
 {
 	return glm::lookAt(position, center, up);

@@ -56,8 +56,8 @@ std::vector<T>& Model<T>::getMeshes()
 	return meshes;
 }
 
-template Model<TexMesh>;
-template Model<Mesh<Vertex>>;
-template Model<Mesh<ColVert>>;
-template Model<Mesh<TexVert>>;
-template Model<Mesh<PosVert>>;
+template class Model<TexMesh>;
+template class Model<Mesh<Vertex>>;
+template class Model<Mesh<ColVert>>;
+template class Model<Mesh<TexVert>>;
+template class Model<Mesh<PosVert>>;

@@ -21,7 +21,7 @@ class MotorbikeNode : public SceneGraphNode
 	float speed = 0.0f;
 	float frontWheelAngleDeg = 0.0f;
 
-	const float acceleration = 0.009f;
+	const float acceleration = 0.003f;
 	const float deceleration = 0.001f;
 	const float breakSpeed = 0.007f;
 	const float maxSpeed = 3.0f;

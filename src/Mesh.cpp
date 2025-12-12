@@ -74,7 +74,7 @@ OpenGLRender& Mesh<T>::getOpenGLRender()
 	return openGLRender;
 }
 
-template Mesh<Vertex>;
-template Mesh<ColVert>;
-template Mesh<TexVert>;
-template Mesh<PosVert>;
+template class Mesh<Vertex>;
+template class Mesh<ColVert>;
+template class Mesh<TexVert>;
+template class Mesh<PosVert>;

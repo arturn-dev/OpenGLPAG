@@ -103,7 +103,7 @@ DirLight::DirLight()
 DirLight::DirLight(const glm::vec3& color, ShaderProgram shaderProgram)
 	: LightSource(color, shaderProgram)
 {
-	AssimpModelLoader<Mesh<PosVert>> modelLoader(".\\res\\models", ".\\res\\textures");
+	AssimpModelLoader<Mesh<PosVert>> modelLoader("./res/models", "./res/textures");
 	auto model = std::make_unique<Model<Mesh<PosVert>>>(modelLoader.loadModel("cube.obj", shaderProgram, aiColor4D{1.0f}));
 	attachModel(std::move(model));
 }
@@ -166,7 +166,7 @@ PointLight::PointLight()
 PointLight::PointLight(const glm::vec3& color, ShaderProgram shaderProgram)
 	: LightSource(color, shaderProgram)
 {
-	AssimpModelLoader<Mesh<PosVert>> modelLoader(".\\res\\models", ".\\res\\textures");
+	AssimpModelLoader<Mesh<PosVert>> modelLoader("./res/models", "./res/textures");
 	auto model = std::make_unique<Model<Mesh<PosVert>>>(modelLoader.loadModel("sphere.obj", shaderProgram, aiColor4D{1.0f}));
 	attachModel(std::move(model));
 }
@@ -201,7 +201,7 @@ SpotLight::SpotLight()
 SpotLight::SpotLight(const glm::vec3& color, const ShaderProgram& shaderProgram, float cutOffDeg)
 	: LightSource(color, shaderProgram), cutOffDeg(cutOffDeg)
 {
-	AssimpModelLoader<Mesh<PosVert>> modelLoader(".\\res\\models", ".\\res\\textures");
+	AssimpModelLoader<Mesh<PosVert>> modelLoader("./res/models", "./res/textures");
 	auto model = std::make_unique<Model<Mesh<PosVert>>>(modelLoader.loadModel("cube.obj", shaderProgram, aiColor4D{1.0f}));
 	attachModel(std::move(model));
 }
