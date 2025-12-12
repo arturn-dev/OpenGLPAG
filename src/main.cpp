@@ -39,7 +39,7 @@ static void glfw_error_callback(int error, const char* description)
 bool init = true;
 bool freeCamera = true;
 
-const float mouseSensitivity = 0.6f;
+const float mouseSensitivity = 0.8f;
 const float scrollSensitivity = 6.0f;
 float cursorLastX = 0;
 float cursorLastY = 0;
@@ -48,7 +48,7 @@ float cursorDeltaY = 0;
 float cameraSpeedMult = 1.0f;
 float followCameraRotationXDeg = 0.0f;
 float followCameraRotationYDeg = 0.0f;
-float followCameraZoom = 4.0f;
+float followCameraZoom = -10.0f;
 
 float timeDelta = 0.0;
 double timeLastFrame = 0.0;
@@ -108,6 +108,7 @@ void mouseScrollCallback(GLFWwindow* window, double xoffset, double yoffset)
 	else
 	{
 		followCameraZoom += yoffset;
+		followCameraZoom = glm::clamp(followCameraZoom, -100.0f, -3.0f);
 	}
 }
 
@@ -162,20 +163,25 @@ void setupCamera(OpenGLCtx& openGlCtx, SceneData& sceneData)
 	}
 	else
 	{
+		openGlCtx.setCamera(&sceneData.followCamera);
+
 		followCameraRotationXDeg += cursorDeltaX * mouseSensitivity;
 		followCameraRotationYDeg += cursorDeltaY * mouseSensitivity;
+		followCameraRotationYDeg = glm::clamp(followCameraRotationYDeg, -80.0f, 80.0f);
 
-		openGlCtx.setCamera(&sceneData.followCamera);
-		glm::vec3 motorbikePos = sceneData.motorbikeNode->getObject()->modelMat.getTMat()[3];
-		sceneData.followCamera.setCenter(motorbikePos + glm::vec3(0.0f, 3.0f, 0.0f));
+		const auto worldUp = glm::vec3(0.0f, 1.0f, 0.0f);
+		const glm::vec3 motorbikePos = sceneData.motorbikeNode->getObject()->modelMat.getTMat()[3];
+		const auto motorbikeDir = sceneData.motorbikeNode->getDirection();
+		const auto right = glm::normalize(glm::cross(motorbikeDir, worldUp));
 
-		auto rotMat = glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationXDeg), glm::vec3(0.0f, 1.0f, 0.0f));
-		rotMat *= glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationYDeg), glm::vec3(0.0f, 0.0f, 1.0f));
-		
-		auto motorbikeDir = sceneData.motorbikeNode->getDirection();
+		glm::vec3 cameraCenterPos = motorbikePos + worldUp * 3.0f + motorbikeDir * 3.0f;
+		sceneData.followCamera.setCenter(cameraCenterPos);
+
+		auto rotMat = glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationXDeg), worldUp);
+		rotMat *= glm::rotate(glm::mat4(1.0f), glm::radians(followCameraRotationYDeg), right);
 		glm::vec4 directionVec4(motorbikeDir.x, motorbikeDir.y, motorbikeDir.z, 0.0f);
 		glm::vec3 cameraDir = rotMat * directionVec4;
-		sceneData.followCamera.setPosition(motorbikePos + (cameraDir * followCameraZoom + glm::vec3(0.0f, 4.0f, 0.0f)));
+		sceneData.followCamera.setPosition(cameraCenterPos + cameraDir * followCameraZoom);
 	}
 }
 
@@ -361,6 +367,8 @@ SceneData prepareScene(OpenGLCtx& openGlCtx, SceneGraphNode* rootNode)
 	sceneData.dirLightNode = dirLightNode;
 
 	openGlCtx.setSkybox(skyboxTexturesDir, skyboxShader);
+
+	// Set cameras
 
 	return sceneData;
 }
